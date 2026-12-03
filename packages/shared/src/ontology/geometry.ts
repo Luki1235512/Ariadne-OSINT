@@ -14,7 +14,7 @@ const LinearRing = z
       const last = ring.at(-1);
       return first?.[0] === last?.[0] && first?.[1] === last?.[1];
     },
-    { message: "A ring must end with its first position" },
+    { error: "A ring must end with its first position" },
   );
 
 export const GeoJsonPolygon = z.strictObject({
