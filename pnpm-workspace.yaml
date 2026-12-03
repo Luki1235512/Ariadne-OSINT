@@ -14,12 +14,7 @@ allowBuilds:
 
 auditConfig:
   ignoreGhsas:
-    # Remove when ESLint's dependencies move to minimatch 11. Reviewed 2026-11-02.
-    - GHSA-g3hv-75wg-m249
     # cross-spawn before 7.1.0, through ESLint: command injection when spawning batch files on
     # Windows only; development tooling, which runs on Linux. 7.1.0 can be installed from
     # 2026-12-05 (minimumReleaseAge); then update it and remove this. Reviewed 2026-12-03.
     - GHSA-ghv9-86vm-4v8m
-    # minimatch.escape() before 11.0.8, through ESLint 10.12 only; development tooling. Fixed by
-    # ESLint 10.15 (Dependabot PR #25); remove after merging it. Reviewed 2026-12-03.
-    - GHSA-c859-jr93-m5j4
