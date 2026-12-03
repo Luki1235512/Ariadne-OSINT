@@ -21,13 +21,13 @@
   },
   "dependencies": {
     "@ariadne/shared": "workspace:*",
-    "kysely": "0.29.6",
+    "kysely": "0.29.9",
     "pg": "8.23.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@mapbox/vector-tile": "3.0.0",
     "@types/pg": "8.23.1",
-    "pbf": "5.1.2"
+    "pbf": "5.2.0"
   }
 }

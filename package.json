@@ -28,13 +28,13 @@
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@eslint/js": "10.0.1",
     "@ianvs/prettier-plugin-sort-imports": "4.7.1",
-    "@types/node": "26.6.5",
-    "eslint": "10.12.0",
+    "@types/node": "26.6.11",
+    "eslint": "10.15.0",
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-react-hooks": "7.1.1",
-    "prettier": "3.9.10",
+    "prettier": "3.10.1",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.71.2",
-    "vitest": "5.0.4"
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
   }
 }
