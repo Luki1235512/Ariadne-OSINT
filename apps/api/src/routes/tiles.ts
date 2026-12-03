@@ -32,7 +32,7 @@ export const TileParams = z
     y: tileNumber,
   })
   .refine((tile) => tile.x < 2 ** tile.z && tile.y < 2 ** tile.z, {
-    message: "x and y must be less than 2^z",
+    error: "x and y must be less than 2^z",
   });
 
 export function registerTileRoutes(app: FastifyInstance, db: Db): void {

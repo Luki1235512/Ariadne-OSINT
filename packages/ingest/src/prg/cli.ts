@@ -18,8 +18,8 @@ const dir = positionals[0]?.replace(/\/+$/, "") ?? "";
 
 const Args = z.object({
   dir: z.string().min(1, "Give the folder with the converted files"),
-  release: z.iso.date({ message: "The folder name must be the release date, YYYY-MM-DD" }),
-  retrievedOn: z.iso.date({ message: "--retrieved-on must be a date, YYYY-MM-DD" }),
+  release: z.iso.date({ error: "The folder name must be the release date, YYYY-MM-DD" }),
+  retrievedOn: z.iso.date({ error: "--retrieved-on must be a date, YYYY-MM-DD" }),
   databaseUrl: z.string().min(1, "DATABASE_URL is not set. Copy .env.example to .env."),
   caCert: CaCertSchema.optional(),
 });

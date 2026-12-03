@@ -24,7 +24,7 @@ export const PlAdministrativeAreaData = z
           MUNICIPALITY_TYPES[data.teryt[6] as keyof typeof MUNICIPALITY_TYPES]
         : data.municipalityType === undefined,
     {
-      message: "municipalityType must match the 7th digit of a municipality's TERYT code",
+      error: "municipalityType must match the 7th digit of a municipality's TERYT code",
       path: ["municipalityType"],
     },
   );
