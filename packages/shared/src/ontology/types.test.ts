@@ -118,6 +118,7 @@ const event = {
     official: false,
     url: "https://wiadomosci.onet.pl/swiat/trzy-drony-wlecialy-nad-lotwe/bd9769j",
     publisher: "wiadomosci.onet.pl",
+    placeName: "Latvia",
     locationPrecision: "country",
   },
 };

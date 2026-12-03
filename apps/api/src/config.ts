@@ -10,6 +10,7 @@ const EnvSchema = z.object({
   WEB_DIST_DIR: z.string().refine(isAbsolute, "WEB_DIST_DIR must be an absolute path").optional(),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is not set. Copy .env.example to .env."),
   DATABASE_CA_CERT: CaCertSchema.optional(),
+  GDELT_ENABLED: z.stringbool().default(false),
 });
 
 export type Config = z.infer<typeof EnvSchema>;

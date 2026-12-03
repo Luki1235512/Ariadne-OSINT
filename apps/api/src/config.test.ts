@@ -11,6 +11,7 @@ describe("loadConfig", () => {
       LOG_LEVEL: "info",
       TRUST_PROXY_HOPS: 0,
       DATABASE_URL,
+      GDELT_ENABLED: false,
     });
   });
 
@@ -29,6 +30,7 @@ describe("loadConfig", () => {
       LOG_LEVEL: "debug",
       TRUST_PROXY_HOPS: 1,
       DATABASE_URL,
+      GDELT_ENABLED: false,
     });
   });
 
@@ -54,6 +56,12 @@ describe("loadConfig", () => {
     expect(() => loadConfig({ DATABASE_URL, WEB_DIST_DIR: "apps/web/dist" })).toThrow(
       /WEB_DIST_DIR/,
     );
+  });
+
+  it("turns the GDELT import on only when asked", () => {
+    expect(loadConfig({ DATABASE_URL }).GDELT_ENABLED).toBe(false);
+    expect(loadConfig({ DATABASE_URL, GDELT_ENABLED: "true" }).GDELT_ENABLED).toBe(true);
+    expect(() => loadConfig({ DATABASE_URL, GDELT_ENABLED: "maybe" })).toThrow(/GDELT_ENABLED/);
   });
 
   it("rejects an invalid number of proxy hops", () => {

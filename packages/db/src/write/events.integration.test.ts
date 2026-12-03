@@ -39,6 +39,7 @@ const report = {
     official: false,
     url: "https://example.org/news/drones",
     publisher: "example.org",
+    placeName: "Latvia",
     locationPrecision: "country" as const,
   },
 };

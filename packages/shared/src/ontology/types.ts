@@ -71,6 +71,7 @@ export const EventProperties = z.strictObject({
     .max(2000)
     .nullable(),
   publisher: z.string().trim().min(1).max(200).nullable(),
+  placeName: z.string().trim().min(1).max(200).nullable(),
   locationPrecision: z.enum(["country", "region", "city"]).nullable(),
 });
 export type EventProperties = z.infer<typeof EventProperties>;

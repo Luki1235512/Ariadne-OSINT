@@ -13,6 +13,7 @@ RUN pnpm install --frozen-lockfile
 COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY packages/db packages/db
+COPY packages/ingest packages/ingest
 COPY apps/api apps/api
 COPY apps/web apps/web
 RUN pnpm exec tsc -b apps/api apps/web && pnpm --filter @ariadne/web build
