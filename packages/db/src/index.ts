@@ -18,10 +18,12 @@ export { escapeLike, MAX_SEARCH_RESULTS, MIN_SEARCH_LENGTH, searchObjects } from
 export { adminAreaTile, type AdminTileRequest } from "./read/tiles.js";
 export type { Database, Db } from "./schema/tables.js";
 export {
+  deleteEventsEndedBefore,
   removeObject,
   upsertBoundary,
   upsertLink,
   upsertObject,
+  upsertPoint,
   upsertSource,
   type WriteResult,
 } from "./write/index.js";

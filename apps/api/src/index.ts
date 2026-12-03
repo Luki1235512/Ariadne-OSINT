@@ -1,5 +1,7 @@
 import { createDb, ping } from "@ariadne/db";
 import { loadConfig } from "./config.js";
+import { buildJobs } from "./jobs/index.js";
+import { startJobs } from "./jobs/scheduler.js";
 import { buildServer } from "./server.js";
 
 const config = loadConfig(process.env);
@@ -17,9 +19,12 @@ try {
   process.exit(1);
 }
 
+const jobs = startJobs(buildJobs(config, db), app.log);
+
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
     app.log.info({ signal }, "shutting down");
+    jobs.stop();
     app
       .close()
       .then(() => db.destroy())
