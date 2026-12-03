@@ -34,7 +34,7 @@ export const LocationInput = z
         (key) => key.toUpperCase() === location.countryCode,
       ),
     {
-      message: "countryData may only contain the object's own country",
+      error: "countryData may only contain the object's own country",
       path: ["properties", "countryData"],
     },
   )
@@ -47,7 +47,7 @@ export const LocationInput = z
       );
     },
     {
-      message: "adminLevel does not match the length of the TERYT code",
+      error: "adminLevel does not match the length of the TERYT code",
       path: ["properties", "adminLevel"],
     },
   );
@@ -86,7 +86,7 @@ export const EventInput = z
   .refine(
     (event) => event.endsAt === null || Date.parse(event.endsAt) >= Date.parse(event.startsAt),
     {
-      message: "endsAt must not be before startsAt",
+      error: "endsAt must not be before startsAt",
       path: ["endsAt"],
     },
   );
@@ -122,13 +122,13 @@ const linkSchemas = [LocatedInInput] as const;
 export const LinkInput = z
   .discriminatedUnion("type", linkSchemas)
   .refine((link) => link.fromObjectId !== link.toObjectId, {
-    message: "A link cannot connect an object to itself",
+    error: "A link cannot connect an object to itself",
     path: ["toObjectId"],
   })
   .refine(
     (link) => link.validFrom === null || link.validTo === null || link.validFrom <= link.validTo,
     {
-      message: "validTo must not be before validFrom",
+      error: "validTo must not be before validFrom",
       path: ["validTo"],
     },
   );
