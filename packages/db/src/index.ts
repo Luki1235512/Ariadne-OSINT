@@ -13,6 +13,12 @@ export {
   readMigrations,
   type Migration,
 } from "./migrate/migrate.js";
+export {
+  eventsInArea,
+  MAX_EVENTS_PER_RESPONSE,
+  type BoundingBox,
+  type EventsInAreaRequest,
+} from "./read/events.js";
 export { getObjectDetails, MAX_LINKS_PER_RESPONSE } from "./read/object-details.js";
 export { escapeLike, MAX_SEARCH_RESULTS, MIN_SEARCH_LENGTH, searchObjects } from "./read/search.js";
 export { adminAreaTile, type AdminTileRequest } from "./read/tiles.js";
