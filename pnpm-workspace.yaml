@@ -11,10 +11,3 @@ savePrefix: ""
 
 allowBuilds:
   esbuild: false
-
-auditConfig:
-  ignoreGhsas:
-    # cross-spawn before 7.1.0, through ESLint: command injection when spawning batch files on
-    # Windows only; development tooling, which runs on Linux. 7.1.0 can be installed from
-    # 2026-12-05 (minimumReleaseAge); then update it and remove this. Reviewed 2026-12-03.
-    - GHSA-ghv9-86vm-4v8m
