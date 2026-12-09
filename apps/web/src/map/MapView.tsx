@@ -1,13 +1,24 @@
-import type { Map as MapLibreMap } from "maplibre-gl";
+import type { Map as MapLibreMap, MapMouseEvent } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
+import type { EventSummary } from "@ariadne/shared";
 import {
   addAdminLayers,
-  enableAdminInteraction,
+  adminAreaAt,
+  enableAdminHover,
   readAreasInView,
   showSelection,
 } from "./adminLayers";
 import { moveTo, type FocusTarget } from "./camera";
+import {
+  addEventLayers,
+  enableEventHover,
+  eventAt,
+  setEvents,
+  showEventSelection,
+  zoomIntoCluster,
+} from "./eventLayers";
 import type { AreaInView } from "./inView";
+import { viewportBbox, type Bbox } from "./viewport";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
 
@@ -19,9 +30,18 @@ interface MapViewProps {
   onSelect: (id: string | null) => void;
   focus: FocusTarget | null;
   onAreasInView: (areas: AreaInView[]) => void;
+  events: readonly EventSummary[];
+  onViewport: (bbox: Bbox) => void;
 }
 
-export function MapView({ selectedId, onSelect, focus, onAreasInView }: MapViewProps) {
+export function MapView({
+  selectedId,
+  onSelect,
+  focus,
+  onAreasInView,
+  events,
+  onViewport,
+}: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibreMap | null>(null);
 
@@ -34,6 +54,11 @@ export function MapView({ selectedId, onSelect, focus, onAreasInView }: MapViewP
   useEffect(() => {
     onAreasRef.current = onAreasInView;
   }, [onAreasInView]);
+
+  const onViewportRef = useRef(onViewport);
+  useEffect(() => {
+    onViewportRef.current = onViewport;
+  }, [onViewport]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -65,12 +90,37 @@ export function MapView({ selectedId, onSelect, focus, onAreasInView }: MapViewP
       instance.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-left");
       instance.addControl(new maplibre.AttributionControl({ compact: true }), "bottom-left");
 
-      let disableInteraction: (() => void) | undefined;
+      const reportViewport = () => {
+        onViewportRef.current(viewportBbox(instance.getBounds()));
+      };
+
+      const onClick = (event: MapMouseEvent) => {
+        const hit = eventAt(instance, event.point);
+        if (hit?.kind === "cluster") {
+          void zoomIntoCluster(instance, hit.clusterId, event.lngLat).catch((error: unknown) => {
+            console.error("Could not zoom into the cluster", error);
+          });
+          return;
+        }
+        onSelectRef.current(hit?.kind === "event" ? hit.id : adminAreaAt(instance, event.point));
+      };
+
+      let disableHover: (() => void) | undefined;
       instance.on("load", () => {
         addAdminLayers(instance);
-        disableInteraction = enableAdminInteraction(instance, (id) => {
-          onSelectRef.current(id);
-        });
+        addEventLayers(instance);
+        const disableAdminHover = enableAdminHover(instance);
+        const disableEventHover = enableEventHover(
+          instance,
+          (point) => adminAreaAt(instance, point) !== null,
+        );
+        disableHover = () => {
+          disableAdminHover();
+          disableEventHover();
+        };
+        instance.on("click", onClick);
+        instance.on("moveend", reportViewport);
+        reportViewport();
         setMap(instance);
       });
 
@@ -83,7 +133,9 @@ export function MapView({ selectedId, onSelect, focus, onAreasInView }: MapViewP
       });
 
       cleanup = () => {
-        disableInteraction?.();
+        disableHover?.();
+        instance.off("click", onClick);
+        instance.off("moveend", reportViewport);
         setMap(null);
         instance.remove();
       };
@@ -103,8 +155,15 @@ export function MapView({ selectedId, onSelect, focus, onAreasInView }: MapViewP
       return;
     }
     showSelection(map, shownRef.current, selectedId);
+    showEventSelection(map, selectedId);
     shownRef.current = selectedId;
   }, [map, selectedId]);
+
+  useEffect(() => {
+    if (map !== null) {
+      setEvents(map, events);
+    }
+  }, [map, events]);
 
   const movedToRef = useRef<string | null>(null);
   useEffect(() => {

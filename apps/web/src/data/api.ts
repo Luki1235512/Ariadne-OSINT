@@ -1,4 +1,5 @@
-import type { ObjectDetails, SearchResponse } from "@ariadne/shared";
+import type { EventsResponse, EventWindow, ObjectDetails, SearchResponse } from "@ariadne/shared";
+import { bboxParam, type Bbox } from "../map/viewport";
 
 export class ApiError extends Error {
   constructor(
@@ -39,4 +40,13 @@ export function fetchObjectDetails(id: string, signal: AbortSignal): Promise<Obj
 export function fetchSearch(query: string, signal: AbortSignal): Promise<SearchResponse> {
   const params = new URLSearchParams({ q: query, limit: "10" });
   return getJson<SearchResponse>(`/api/search?${params.toString()}`, signal);
+}
+
+export function fetchEvents(
+  bbox: Bbox,
+  window: EventWindow,
+  signal: AbortSignal,
+): Promise<EventsResponse> {
+  const params = new URLSearchParams({ bbox: bboxParam(bbox), window });
+  return getJson<EventsResponse>(`/api/events?${params.toString()}`, signal);
 }

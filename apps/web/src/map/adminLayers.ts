@@ -1,4 +1,9 @@
-import type { ExpressionSpecification, MapLayerMouseEvent, Map as MapLibreMap } from "maplibre-gl";
+import type {
+  ExpressionSpecification,
+  MapLayerMouseEvent,
+  Map as MapLibreMap,
+  PointLike,
+} from "maplibre-gl";
 import { areasInView, type AreaInView } from "./inView";
 
 const ADMIN_TILES_MAX_ZOOM = 14;
@@ -51,10 +56,7 @@ function featureId(event: MapLayerMouseEvent): string | undefined {
   return typeof id === "string" ? id : undefined;
 }
 
-export function enableAdminInteraction(
-  map: MapLibreMap,
-  onSelect: (id: string | null) => void,
-): () => void {
+export function enableAdminHover(map: MapLibreMap): () => void {
   let hoveredId: string | undefined;
 
   const setHover = (id: string | undefined) => {
@@ -77,20 +79,18 @@ export function enableAdminInteraction(
   const onLeave = () => {
     setHover(undefined);
   };
-  const onClick = (event: MapLayerMouseEvent) => {
-    const hits = map.queryRenderedFeatures(event.point, { layers: [FILL_LAYER] });
-    const id = hits[0]?.id;
-    onSelect(typeof id === "string" ? id : null);
-  };
 
   map.on("mousemove", FILL_LAYER, onMove);
   map.on("mouseleave", FILL_LAYER, onLeave);
-  map.on("click", onClick);
   return () => {
     map.off("mousemove", FILL_LAYER, onMove);
     map.off("mouseleave", FILL_LAYER, onLeave);
-    map.off("click", onClick);
   };
+}
+
+export function adminAreaAt(map: MapLibreMap, point: PointLike): string | null {
+  const id = map.queryRenderedFeatures(point, { layers: [FILL_LAYER] })[0]?.id;
+  return typeof id === "string" ? id : null;
 }
 
 export function readAreasInView(map: MapLibreMap): AreaInView[] {

@@ -1,13 +1,17 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
-import { createQueryClient, useObjectDetails } from "./data/queries";
+import { DEFAULT_EVENT_WINDOW, type EventSummary } from "@ariadne/shared";
+import { createQueryClient, useEventsInView, useObjectDetails } from "./data/queries";
 import { toFocusTarget } from "./map/camera";
 import { sameAreas, type AreaInView } from "./map/inView";
 import { MapView } from "./map/MapView";
+import { sameBbox, type Bbox } from "./map/viewport";
 import { AreasInView } from "./panel/AreasInView";
 import { ObjectPanel } from "./panel/ObjectPanel";
 import { SearchBox } from "./search/SearchBox";
 import { useSelection } from "./selection";
+
+const NO_EVENTS: readonly EventSummary[] = [];
 
 export function App() {
   const [queryClient] = useState(createQueryClient);
@@ -31,6 +35,12 @@ function Layout() {
   const updateAreas = useCallback((next: AreaInView[]) => {
     setAreas((current) => (sameAreas(current, next) ? current : next));
   }, []);
+
+  const [viewport, setViewport] = useState<Bbox | null>(null);
+  const updateViewport = useCallback((next: Bbox) => {
+    setViewport((current) => (sameBbox(current, next) ? current : next));
+  }, []);
+  const events = useEventsInView(viewport, DEFAULT_EVENT_WINDOW);
 
   const focusTitleRef = useRef(false);
   const selectFromPanel = (id: string, moveMap: boolean) => {
@@ -59,6 +69,8 @@ function Layout() {
             }}
             focus={focus}
             onAreasInView={updateAreas}
+            events={events.data?.events ?? NO_EVENTS}
+            onViewport={updateViewport}
           />
         </main>
         <aside
