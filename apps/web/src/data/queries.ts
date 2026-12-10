@@ -1,5 +1,7 @@
 import { keepPreviousData, QueryClient, skipToken, useQuery } from "@tanstack/react-query";
-import { ApiError, fetchObjectDetails, fetchSearch } from "./api";
+import type { EventWindow } from "@ariadne/shared";
+import { bboxParam, type Bbox } from "../map/viewport";
+import { ApiError, fetchEvents, fetchObjectDetails, fetchSearch } from "./api";
 
 export const MIN_SEARCH_LENGTH = 3;
 
@@ -29,6 +31,14 @@ export function useSearch(query: string) {
     queryKey: ["search", text],
     queryFn:
       text.length < MIN_SEARCH_LENGTH ? skipToken : ({ signal }) => fetchSearch(text, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useEventsInView(bbox: Bbox | null, window: EventWindow) {
+  return useQuery({
+    queryKey: ["events", bbox === null ? null : bboxParam(bbox), window],
+    queryFn: bbox === null ? skipToken : ({ signal }) => fetchEvents(bbox, window, signal),
     placeholderData: keepPreviousData,
   });
 }

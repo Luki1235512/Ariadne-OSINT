@@ -1,13 +1,21 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { useCallback, useRef, useState } from "react";
-import { createQueryClient, useObjectDetails } from "./data/queries";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { type EventSummary } from "@ariadne/shared";
+import { createQueryClient, useEventsInView, useObjectDetails } from "./data/queries";
+import { sameAreas, type AreaInView } from "./map/areas/inView";
 import { toFocusTarget } from "./map/camera";
-import { sameAreas, type AreaInView } from "./map/inView";
 import { MapView } from "./map/MapView";
-import { AreasInView } from "./panel/AreasInView";
-import { ObjectPanel } from "./panel/ObjectPanel";
+import { sameBbox, type Bbox } from "./map/viewport";
+import { AreasInView } from "./panel/areas/AreasInView";
+import { ObjectPanel } from "./panel/object/ObjectPanel";
+import { ReportList } from "./panel/reports/ReportList";
+import { reportsById } from "./panel/reports/reports";
+import { WindowFilter } from "./panel/reports/WindowFilter";
 import { SearchBox } from "./search/SearchBox";
-import { useSelection } from "./selection";
+import { useEventWindow } from "./url/eventWindow";
+import { useSelection } from "./url/selection";
+
+const NO_EVENTS: readonly EventSummary[] = [];
 
 export function App() {
   const [queryClient] = useState(createQueryClient);
@@ -31,6 +39,36 @@ function Layout() {
   const updateAreas = useCallback((next: AreaInView[]) => {
     setAreas((current) => (sameAreas(current, next) ? current : next));
   }, []);
+
+  const [viewport, setViewport] = useState<Bbox | null>(null);
+  const updateViewport = useCallback((next: Bbox) => {
+    setViewport((current) => (sameBbox(current, next) ? current : next));
+  }, []);
+  const [eventWindow, setEventWindow] = useEventWindow();
+  const events = useEventsInView(viewport, eventWindow);
+  const loadedEvents = events.data?.events ?? NO_EVENTS;
+  const reportsInView = reportsById(
+    loadedEvents.map((event) => event.id),
+    loadedEvents,
+  );
+
+  const [clusterIds, setClusterIds] = useState<string[] | null>(null);
+  const showCluster = useCallback(
+    (ids: string[] | null) => {
+      setClusterIds(ids);
+      if (ids !== null) {
+        select(null);
+        setPanelOpen(true);
+      }
+    },
+    [select],
+  );
+  const cluster = clusterIds === null ? null : reportsById(clusterIds, loadedEvents);
+
+  const highlightedIds = useMemo(
+    () => new Set([...(clusterIds ?? []), ...(selectedId === null ? [] : [selectedId])]),
+    [clusterIds, selectedId],
+  );
 
   const focusTitleRef = useRef(false);
   const selectFromPanel = (id: string, moveMap: boolean) => {
@@ -59,6 +97,10 @@ function Layout() {
             }}
             focus={focus}
             onAreasInView={updateAreas}
+            events={loadedEvents}
+            onViewport={updateViewport}
+            onCluster={showCluster}
+            highlightedIds={highlightedIds}
           />
         </main>
         <aside
@@ -68,12 +110,51 @@ function Layout() {
           inert={!panelOpen}
         >
           <div className="panel-content">
-            <ObjectPanel
+            {(selectedId !== null || cluster === null) && (
+              <ObjectPanel
+                selectedId={selectedId}
+                focusTitleRef={focusTitleRef}
+                onSelect={(id) => {
+                  selectFromPanel(id, true);
+                }}
+              />
+            )}
+            {cluster !== null && (
+              <ReportList
+                title="Reports here"
+                shown={cluster.shown}
+                total={cluster.total}
+                selectedId={selectedId}
+                onSelect={(id) => {
+                  selectFromPanel(id, false);
+                }}
+                onClose={() => {
+                  setClusterIds(null);
+                }}
+              />
+            )}
+            <ReportList
+              title="Reports in view"
+              shown={reportsInView.shown}
+              total={reportsInView.total}
               selectedId={selectedId}
-              focusTitleRef={focusTitleRef}
               onSelect={(id) => {
-                selectFromPanel(id, true);
+                selectFromPanel(id, false);
               }}
+              controls={<WindowFilter value={eventWindow} onChange={setEventWindow} />}
+              emptyText={
+                events.isError
+                  ? "Reports could not be loaded. Try again later."
+                  : "No reports in this area and time. Move or zoom the map, or choose a longer time."
+              }
+              note={
+                events.data?.truncated === true && (
+                  <p className="panel-hint">
+                    There are more reports here than can be loaded at once. Zoom in or choose a
+                    shorter time.
+                  </p>
+                )
+              }
             />
             <AreasInView
               areas={areas}

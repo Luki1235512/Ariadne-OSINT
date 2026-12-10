@@ -1,13 +1,23 @@
-import type { Map as MapLibreMap } from "maplibre-gl";
+import type { Map as MapLibreMap, MapMouseEvent } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
+import type { EventSummary } from "@ariadne/shared";
 import {
   addAdminLayers,
-  enableAdminInteraction,
+  adminAreaAt,
+  enableAdminHover,
   readAreasInView,
   showSelection,
-} from "./adminLayers";
+} from "./areas/adminLayers";
+import type { AreaInView } from "./areas/inView";
 import { moveTo, type FocusTarget } from "./camera";
-import type { AreaInView } from "./inView";
+import {
+  addEventLayers,
+  clusterReportIds,
+  enableEventHover,
+  eventAt,
+  setEvents,
+} from "./reports/eventLayers";
+import { viewportBbox, type Bbox } from "./viewport";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
 
@@ -19,9 +29,22 @@ interface MapViewProps {
   onSelect: (id: string | null) => void;
   focus: FocusTarget | null;
   onAreasInView: (areas: AreaInView[]) => void;
+  events: readonly EventSummary[];
+  onViewport: (bbox: Bbox) => void;
+  onCluster: (ids: string[] | null) => void;
+  highlightedIds: ReadonlySet<string>;
 }
 
-export function MapView({ selectedId, onSelect, focus, onAreasInView }: MapViewProps) {
+export function MapView({
+  selectedId,
+  onSelect,
+  focus,
+  onAreasInView,
+  events,
+  onViewport,
+  onCluster,
+  highlightedIds,
+}: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibreMap | null>(null);
 
@@ -34,6 +57,16 @@ export function MapView({ selectedId, onSelect, focus, onAreasInView }: MapViewP
   useEffect(() => {
     onAreasRef.current = onAreasInView;
   }, [onAreasInView]);
+
+  const onViewportRef = useRef(onViewport);
+  useEffect(() => {
+    onViewportRef.current = onViewport;
+  }, [onViewport]);
+
+  const onClusterRef = useRef(onCluster);
+  useEffect(() => {
+    onClusterRef.current = onCluster;
+  }, [onCluster]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -65,12 +98,43 @@ export function MapView({ selectedId, onSelect, focus, onAreasInView }: MapViewP
       instance.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-left");
       instance.addControl(new maplibre.AttributionControl({ compact: true }), "bottom-left");
 
-      let disableInteraction: (() => void) | undefined;
+      const reportViewport = () => {
+        onViewportRef.current(viewportBbox(instance.getBounds()));
+      };
+
+      const onClick = (event: MapMouseEvent) => {
+        const hit = eventAt(instance, event.point);
+        if (hit?.kind === "cluster") {
+          clusterReportIds(instance, hit.clusterId).then(
+            (ids) => {
+              onClusterRef.current(ids);
+            },
+            (error: unknown) => {
+              console.error("Could not list the reports in the cluster", error);
+            },
+          );
+          return;
+        }
+        onClusterRef.current(null);
+        onSelectRef.current(hit?.kind === "event" ? hit.id : adminAreaAt(instance, event.point));
+      };
+
+      let disableHover: (() => void) | undefined;
       instance.on("load", () => {
         addAdminLayers(instance);
-        disableInteraction = enableAdminInteraction(instance, (id) => {
-          onSelectRef.current(id);
-        });
+        addEventLayers(instance);
+        const disableAdminHover = enableAdminHover(instance);
+        const disableEventHover = enableEventHover(
+          instance,
+          (point) => adminAreaAt(instance, point) !== null,
+        );
+        disableHover = () => {
+          disableAdminHover();
+          disableEventHover();
+        };
+        instance.on("click", onClick);
+        instance.on("moveend", reportViewport);
+        reportViewport();
         setMap(instance);
       });
 
@@ -83,7 +147,9 @@ export function MapView({ selectedId, onSelect, focus, onAreasInView }: MapViewP
       });
 
       cleanup = () => {
-        disableInteraction?.();
+        disableHover?.();
+        instance.off("click", onClick);
+        instance.off("moveend", reportViewport);
         setMap(null);
         instance.remove();
       };
@@ -105,6 +171,12 @@ export function MapView({ selectedId, onSelect, focus, onAreasInView }: MapViewP
     showSelection(map, shownRef.current, selectedId);
     shownRef.current = selectedId;
   }, [map, selectedId]);
+
+  useEffect(() => {
+    if (map !== null) {
+      setEvents(map, events, highlightedIds);
+    }
+  }, [map, events, highlightedIds]);
 
   const movedToRef = useRef<string | null>(null);
   useEffect(() => {

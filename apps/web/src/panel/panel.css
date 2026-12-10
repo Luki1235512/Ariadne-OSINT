@@ -171,3 +171,155 @@
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
+
+/* ---- Lists of reports: those in a clicked cluster, and those in view ---- */
+
+.reports {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.reports:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.reports-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reports h2 {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.reports-close {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.reports-close:hover {
+  color: var(--text);
+}
+
+.reports-close:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.reports-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.reports-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+}
+
+.reports-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.reports-list .source-meta {
+  font-size: 0.75rem;
+}
+
+.reports-list .link-target[aria-current="true"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.reports-list .link-target:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* ---- A report's details ---- */
+
+.event-notice {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-left: 3px solid #f5a524;
+  background: rgb(245 165 36 / 8%);
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.event-read {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+}
+
+/* ---- Time filter for reports ---- */
+
+.window-filter {
+  margin: 0 0 8px;
+  padding: 0;
+  border: none;
+}
+
+.window-filter legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.window-options {
+  display: flex;
+  gap: 4px;
+}
+
+.window-options label {
+  position: relative;
+  flex: 1;
+}
+
+.window-options input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.window-options span {
+  display: block;
+  padding: 4px 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.window-options input:checked + span {
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.window-options input:focus-visible + span {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}

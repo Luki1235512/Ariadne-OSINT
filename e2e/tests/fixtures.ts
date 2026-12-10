@@ -13,16 +13,19 @@ export const test = base.extend<{ consoleErrors: string[] }>({
         errors.push(error.message);
       });
       await page.route("https://tiles.openfreemap.org/**", (route) =>
-        route.fulfill({
-          contentType: "application/json",
-          body: JSON.stringify({
-            version: 8,
-            sources: {},
-            layers: [
-              { id: "background", type: "background", paint: { "background-color": "#111" } },
-            ],
-          }),
-        }),
+        route.request().url().includes("/fonts/")
+          ? route.fulfill({ contentType: "application/x-protobuf", body: Buffer.alloc(0) })
+          : route.fulfill({
+              contentType: "application/json",
+              body: JSON.stringify({
+                version: 8,
+                glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+                sources: {},
+                layers: [
+                  { id: "background", type: "background", paint: { "background-color": "#111" } },
+                ],
+              }),
+            }),
       );
       await use(errors);
       expect(errors, "errors in the browser console").toEqual([]);

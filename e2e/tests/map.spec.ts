@@ -5,7 +5,7 @@ test("the map loads its tiles and lists the areas in view", async ({ page }) => 
   await page.goto("/");
 
   expect((await tile).status()).toBeLessThan(400);
-  const inView = page.getByRole("region", { name: /In view/ });
+  const inView = page.getByRole("region", { name: /Areas in view/ });
   await expect(inView.getByRole("button", { name: "mazowieckie" })).toBeVisible();
 });
 
@@ -15,7 +15,9 @@ test("clicking the map selects the area under the pointer, clicking outside clea
   await page.goto("/?object=pl%3Ateryt%3A1465");
   await expect(page.getByRole("heading", { level: 2, name: "powiat Warszawa" })).toBeVisible();
   const map = page.getByRole("application", { name: "Map" });
-  await expect(page.getByRole("region", { name: /In view/ })).toContainText("powiat Warszawa");
+  await expect(page.getByRole("region", { name: /Areas in view/ })).toContainText(
+    "powiat Warszawa",
+  );
 
   const box = await map.boundingBox();
   if (box === null) {

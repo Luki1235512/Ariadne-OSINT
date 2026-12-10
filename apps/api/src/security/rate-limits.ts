@@ -5,6 +5,7 @@ export const RATE_LIMITS = {
   default: 300,
   tiles: 1200,
   objects: 120,
+  events: 120,
   search: 60,
 } as const;
 

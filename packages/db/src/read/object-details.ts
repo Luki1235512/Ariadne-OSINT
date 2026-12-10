@@ -69,9 +69,19 @@ export async function getObjectDetails(
   const limit = Math.min(Math.max(1, Math.trunc(linkLimit)), MAX_LINKS_PER_RESPONSE);
 
   const object = await db
-    .selectFrom("objects")
-    .select(["id", "type", "country_code", "display_name", "properties", "updated_at"])
-    .where("id", "=", id)
+    .selectFrom("objects as o")
+    .leftJoin("object_times as t", "t.object_id", "o.id")
+    .select([
+      "o.id",
+      "o.type",
+      "o.country_code",
+      "o.display_name",
+      "o.properties",
+      "o.updated_at",
+      "t.starts_at",
+      "t.ends_at",
+    ])
+    .where("o.id", "=", id)
     .executeTakeFirst();
   if (object === undefined) {
     return undefined;
@@ -151,6 +161,13 @@ export async function getObjectDetails(
     countryCode: object.country_code,
     properties: object.properties,
     updatedAt: object.updated_at.toISOString(),
+    time:
+      object.starts_at === null
+        ? null
+        : {
+            startsAt: object.starts_at.toISOString(),
+            endsAt: object.ends_at?.toISOString() ?? null,
+          },
     location:
       place === undefined
         ? null

@@ -3,6 +3,7 @@ import { ping, type Db } from "@ariadne/db";
 import type { Config } from "./config.js";
 import { loggableError, registerErrorHandlers, sendError } from "./http/errors.js";
 import { requestLogFields } from "./http/request-log.js";
+import { registerEventRoutes } from "./routes/events.js";
 import { registerObjectRoutes } from "./routes/objects.js";
 import { registerSearchRoutes } from "./routes/search.js";
 import { registerTileRoutes } from "./routes/tiles.js";
@@ -52,6 +53,7 @@ export function buildServer({ config, db }: ServerOptions): FastifyInstance {
 
   void app.register(async (api) => {
     await registerRateLimit(api);
+    registerEventRoutes(api, db);
     registerObjectRoutes(api, db);
     registerSearchRoutes(api, db);
     registerTileRoutes(api, db);

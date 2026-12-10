@@ -1,3 +1,4 @@
+export * from "./api/events.js";
 export type * from "./api/objects.js";
 export type * from "./api/search.js";
 export * from "./ontology/countries/pl.js";

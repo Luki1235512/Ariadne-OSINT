@@ -1,10 +1,11 @@
 import { useEffect, useRef, type RefObject } from "react";
 import type { ObjectDetails, SourceSummary } from "@ariadne/shared";
-import { ApiError } from "../data/api";
-import { useObjectDetails } from "../data/queries";
-import { flattenProperties, formatDate, safeUrl } from "./format";
+import { ApiError } from "../../data/api";
+import { useObjectDetails } from "../../data/queries";
+import { flattenProperties, formatDate, formatDateTime, safeUrl } from "../format";
 import { confidenceLabel, groupLinks } from "./links";
-import "./panel.css";
+import "../panel.css";
+import { eventFacts, type EventFacts } from "./event";
 
 interface ObjectPanelProps {
   selectedId: string | null;
@@ -18,7 +19,7 @@ export function ObjectPanel({ selectedId, onSelect, focusTitleRef }: ObjectPanel
   if (selectedId === null) {
     return (
       <p className="panel-hint">
-        Select an area on the map, or in the list of areas in view below, to see its details.
+        Select an area or a report on the map, or in the lists below, to see its details.
       </p>
     );
   }
@@ -70,6 +71,7 @@ function ObjectView({
   focusTitleRef: RefObject<boolean>;
   onSelect: (id: string) => void;
 }) {
+  const event = eventFacts(object);
   const rows = flattenProperties(object.properties);
   const groups = groupLinks(object.links.items);
 
@@ -89,29 +91,33 @@ function ObjectView({
   return (
     <article className="object" aria-labelledby="object-title">
       <header className="object-header">
-        <p className="object-type">{object.type}</p>
+        <p className="object-type">{event?.typeLabel ?? object.type}</p>
         <h2 id="object-title" ref={titleRef} tabIndex={-1}>
           {object.displayName}
         </h2>
       </header>
 
-      <section aria-labelledby="object-properties">
-        <h3 id="object-properties">Properties</h3>
-        <dl className="properties">
-          {object.countryCode !== null && (
-            <div>
-              <dt>country</dt>
-              <dd>{object.countryCode}</dd>
-            </div>
-          )}
-          {rows.map(([name, value]) => (
-            <div key={name}>
-              <dt>{name}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      {event !== null ? (
+        <EventSection event={event} />
+      ) : (
+        <section aria-labelledby="object-properties">
+          <h3 id="object-properties">Properties</h3>
+          <dl className="properties">
+            {object.countryCode !== null && (
+              <div>
+                <dt>country</dt>
+                <dd>{object.countryCode}</dd>
+              </div>
+            )}
+            {rows.map(([name, value]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       <section aria-labelledby="object-links">
         <h3 id="object-links">Links</h3>
@@ -162,6 +168,40 @@ function ObjectView({
         </ul>
       </section>
     </article>
+  );
+}
+
+function EventSection({ event }: { event: EventFacts }) {
+  return (
+    <section aria-labelledby="object-report">
+      <h3 id="object-report">Report</h3>
+      <p className="event-notice">{event.notice}</p>
+      <dl className="properties">
+        <div>
+          <dt>Reported</dt>
+          <dd>{event.reportedAt === null ? "-" : formatDateTime(event.reportedAt)}</dd>
+        </div>
+        <div>
+          <dt>Outlet</dt>
+          <dd>{event.publisher ?? "-"}</dd>
+        </div>
+        <div>
+          <dt>Category</dt>
+          <dd>{event.category}</dd>
+        </div>
+        <div>
+          <dt>Place</dt>
+          <dd>{event.place ?? "-"}</dd>
+        </div>
+      </dl>
+      {event.url !== undefined && (
+        <p className="event-read">
+          <a href={event.url} target="_blank" rel="noopener noreferrer nofollow">
+            Read the article at {event.publisher ?? "the outlet"}
+          </a>
+        </p>
+      )}
+    </section>
   );
 }
 
