@@ -1,6 +1,6 @@
 import type { EventSummary } from "@ariadne/shared";
-import { formatDateTime } from "./format";
-import "./panel.css";
+import { formatDateTime } from "../format";
+import "../panel.css";
 import { useId, type ReactNode } from "react";
 
 interface ReportListProps {

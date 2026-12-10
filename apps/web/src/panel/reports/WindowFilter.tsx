@@ -1,5 +1,5 @@
 import { EVENT_WINDOWS, type EventWindow } from "@ariadne/shared";
-import "./panel.css";
+import "../panel.css";
 
 const LABELS: Readonly<Record<EventWindow, string>> = {
   "24h": "24 hours",

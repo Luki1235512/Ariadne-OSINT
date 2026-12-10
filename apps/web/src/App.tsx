@@ -2,18 +2,18 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { type EventSummary } from "@ariadne/shared";
 import { createQueryClient, useEventsInView, useObjectDetails } from "./data/queries";
-import { useEventWindow } from "./eventWindow";
+import { sameAreas, type AreaInView } from "./map/areas/inView";
 import { toFocusTarget } from "./map/camera";
-import { sameAreas, type AreaInView } from "./map/inView";
 import { MapView } from "./map/MapView";
 import { sameBbox, type Bbox } from "./map/viewport";
-import { AreasInView } from "./panel/AreasInView";
-import { ObjectPanel } from "./panel/ObjectPanel";
-import { ReportList } from "./panel/ReportList";
-import { reportsById } from "./panel/reports";
-import { WindowFilter } from "./panel/WindowFilter";
+import { AreasInView } from "./panel/areas/AreasInView";
+import { ObjectPanel } from "./panel/object/ObjectPanel";
+import { ReportList } from "./panel/reports/ReportList";
+import { reportsById } from "./panel/reports/reports";
+import { WindowFilter } from "./panel/reports/WindowFilter";
 import { SearchBox } from "./search/SearchBox";
-import { useSelection } from "./selection";
+import { useEventWindow } from "./url/eventWindow";
+import { useSelection } from "./url/selection";
 
 const NO_EVENTS: readonly EventSummary[] = [];
 

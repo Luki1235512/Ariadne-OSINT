@@ -1,10 +1,10 @@
 import { useEffect, useRef, type RefObject } from "react";
 import type { ObjectDetails, SourceSummary } from "@ariadne/shared";
-import { ApiError } from "../data/api";
-import { useObjectDetails } from "../data/queries";
-import { flattenProperties, formatDate, formatDateTime, safeUrl } from "./format";
+import { ApiError } from "../../data/api";
+import { useObjectDetails } from "../../data/queries";
+import { flattenProperties, formatDate, formatDateTime, safeUrl } from "../format";
 import { confidenceLabel, groupLinks } from "./links";
-import "./panel.css";
+import "../panel.css";
 import { eventFacts, type EventFacts } from "./event";
 
 interface ObjectPanelProps {

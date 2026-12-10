@@ -1,5 +1,5 @@
 import { EventProperties, type ObjectDetails } from "@ariadne/shared";
-import { safeUrl } from "./format";
+import { safeUrl } from "../format";
 
 const CATEGORY_LABELS: Readonly<Record<EventProperties["category"], string>> = {
   armed_conflict: "Armed conflict",

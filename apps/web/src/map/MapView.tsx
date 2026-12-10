@@ -7,7 +7,8 @@ import {
   enableAdminHover,
   readAreasInView,
   showSelection,
-} from "./adminLayers";
+} from "./areas/adminLayers";
+import type { AreaInView } from "./areas/inView";
 import { moveTo, type FocusTarget } from "./camera";
 import {
   addEventLayers,
@@ -15,8 +16,7 @@ import {
   enableEventHover,
   eventAt,
   setEvents,
-} from "./eventLayers";
-import type { AreaInView } from "./inView";
+} from "./reports/eventLayers";
 import { viewportBbox, type Bbox } from "./viewport";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/dark";

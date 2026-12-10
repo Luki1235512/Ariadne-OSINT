@@ -1,5 +1,5 @@
-import type { AreaInView } from "../map/inView";
-import "./panel.css";
+import type { AreaInView } from "../../map/areas/inView";
+import "../panel.css";
 
 const MAX_SHOWN = 200;
 
