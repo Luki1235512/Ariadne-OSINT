@@ -10,7 +10,7 @@
   "devDependencies": {
     "@ariadne/db": "workspace:*",
     "@ariadne/shared": "workspace:*",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "tsx": "4.23.15"
   }
 }
