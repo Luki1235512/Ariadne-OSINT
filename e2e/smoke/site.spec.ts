@@ -39,7 +39,7 @@ test("the map lists the areas in view, and search finds a place", async ({ page 
   });
 
   await page.goto("/");
-  const inView = page.getByRole("region", { name: /In view/ });
+  const inView = page.getByRole("region", { name: /Areas in view/ });
   await expect(inView.getByRole("button", { name: "mazowieckie" })).toBeVisible();
   await page.getByRole("combobox", { name: "Search" }).fill("warsz");
   await expect(page.getByRole("option", { name: /^Warszawa/ }).first()).toBeVisible();
