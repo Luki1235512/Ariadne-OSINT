@@ -1,4 +1,11 @@
-import { upsertBoundary, upsertLink, upsertObject, upsertSource, type Db } from "@ariadne/db";
+import {
+  upsertBoundary,
+  upsertLink,
+  upsertObject,
+  upsertPoint,
+  upsertSource,
+  type Db,
+} from "@ariadne/db";
 import type { AreaGeometry } from "@ariadne/shared";
 
 const SOURCE = "test:dataset:e2e";
@@ -40,6 +47,51 @@ export const UNITS: Unit[] = [
     level: 3,
     parent: "pl:teryt:1465",
     box: [20.9, 52.1, 21.2, 52.4],
+  },
+];
+
+const HOUR = 60 * 60 * 1000;
+
+interface Report {
+  id: string;
+  headline: string;
+  hoursAgo: number;
+  position: [number, number];
+}
+
+export const STACKED_POINT: [number, number] = [20.3, 51.3];
+export const SINGLE_POINT: [number, number] = [21.7, 52.8];
+
+export const REPORTS: Report[] = [
+  {
+    id: "test:event:newest",
+    headline: "Ćwiczenia wojskowe pod Radomiem",
+    hoursAgo: 1,
+    position: STACKED_POINT,
+  },
+  {
+    id: "test:event:second",
+    headline: "Konwój na drodze krajowej",
+    hoursAgo: 2,
+    position: STACKED_POINT,
+  },
+  {
+    id: "test:event:yesterday",
+    headline: "Protest rolników",
+    hoursAgo: 30,
+    position: STACKED_POINT,
+  },
+  {
+    id: "test:event:days-ago",
+    headline: "Wizyta ministra obrony",
+    hoursAgo: 72,
+    position: SINGLE_POINT,
+  },
+  {
+    id: "test:event:weeks-ago",
+    headline: "Stary raport",
+    hoursAgo: 20 * 24,
+    position: [20.5, 52.7],
   },
 ];
 
@@ -108,5 +160,31 @@ export async function seed(db: Db): Promise<void> {
         [{ sourceId: SOURCE, recordRef: unit.id }],
       );
     }
+  }
+
+  const now = Date.now();
+  for (const report of REPORTS) {
+    await upsertObject(
+      db,
+      {
+        id: report.id,
+        type: "Event",
+        countryCode: null,
+        displayName: report.headline,
+        startsAt: new Date(now - report.hoursAgo * HOUR).toISOString(),
+        endsAt: null,
+        properties: {
+          kind: "media_report",
+          category: "military",
+          official: false,
+          url: `https://example.org/news/${report.id.split(":").at(-1) ?? ""}`,
+          publisher: "example.org",
+          placeName: "Synthetic place, Mazowieckie, Poland",
+          locationPrecision: "city",
+        },
+      },
+      [{ sourceId: SOURCE, recordRef: report.id }],
+    );
+    await upsertPoint(db, { objectId: report.id, sourceId: SOURCE, position: report.position });
   }
 }
