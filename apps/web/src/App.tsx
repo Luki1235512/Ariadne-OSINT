@@ -1,7 +1,8 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { DEFAULT_EVENT_WINDOW, type EventSummary } from "@ariadne/shared";
+import { type EventSummary } from "@ariadne/shared";
 import { createQueryClient, useEventsInView, useObjectDetails } from "./data/queries";
+import { useEventWindow } from "./eventWindow";
 import { toFocusTarget } from "./map/camera";
 import { sameAreas, type AreaInView } from "./map/inView";
 import { MapView } from "./map/MapView";
@@ -10,6 +11,7 @@ import { AreasInView } from "./panel/AreasInView";
 import { ObjectPanel } from "./panel/ObjectPanel";
 import { ReportList } from "./panel/ReportList";
 import { reportsById } from "./panel/reports";
+import { WindowFilter } from "./panel/WindowFilter";
 import { SearchBox } from "./search/SearchBox";
 import { useSelection } from "./selection";
 
@@ -42,8 +44,13 @@ function Layout() {
   const updateViewport = useCallback((next: Bbox) => {
     setViewport((current) => (sameBbox(current, next) ? current : next));
   }, []);
-  const events = useEventsInView(viewport, DEFAULT_EVENT_WINDOW);
+  const [eventWindow, setEventWindow] = useEventWindow();
+  const events = useEventsInView(viewport, eventWindow);
   const loadedEvents = events.data?.events ?? NO_EVENTS;
+  const reportsInView = reportsById(
+    loadedEvents.map((event) => event.id),
+    loadedEvents,
+  );
 
   const [clusterIds, setClusterIds] = useState<string[] | null>(null);
   const showCluster = useCallback(
@@ -126,6 +133,29 @@ function Layout() {
                 }}
               />
             )}
+            <ReportList
+              title="Reports in view"
+              shown={reportsInView.shown}
+              total={reportsInView.total}
+              selectedId={selectedId}
+              onSelect={(id) => {
+                selectFromPanel(id, false);
+              }}
+              controls={<WindowFilter value={eventWindow} onChange={setEventWindow} />}
+              emptyText={
+                events.isError
+                  ? "Reports could not be loaded. Try again later."
+                  : "No reports in this area and time. Move or zoom the map, or choose a longer time."
+              }
+              note={
+                events.data?.truncated === true && (
+                  <p className="panel-hint">
+                    There are more reports here than can be loaded at once. Zoom in or choose a
+                    shorter time.
+                  </p>
+                )
+              }
+            />
             <AreasInView
               areas={areas}
               selectedId={selectedId}

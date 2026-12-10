@@ -19,7 +19,7 @@ export function ObjectPanel({ selectedId, onSelect, focusTitleRef }: ObjectPanel
   if (selectedId === null) {
     return (
       <p className="panel-hint">
-        Select an area or a report on the map, or an area in the list below, to see its details.
+        Select an area or a report on the map, or in the lists below, to see its details.
       </p>
     );
   }

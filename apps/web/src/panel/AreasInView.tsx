@@ -14,7 +14,7 @@ export function AreasInView({ areas, selectedId, onSelect }: AreasInViewProps) {
   return (
     <section className="in-view" aria-labelledby="in-view-title">
       <h2 id="in-view-title">
-        In view <span className="in-view-count">({areas.length})</span>
+        Areas in view <span className="in-view-count">({areas.length})</span>
       </h2>
       {areas.length === 0 ? (
         <p className="panel-hint">Nothing in view. Move or zoom the map.</p>

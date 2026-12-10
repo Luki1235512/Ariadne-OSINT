@@ -1,6 +1,7 @@
 import type { EventSummary } from "@ariadne/shared";
 import { formatDateTime } from "./format";
 import "./panel.css";
+import { useId, type ReactNode } from "react";
 
 interface ReportListProps {
   title: string;
@@ -9,6 +10,9 @@ interface ReportListProps {
   selectedId: string | null;
   onSelect: (id: string) => void;
   onClose?: () => void;
+  controls?: ReactNode;
+  emptyText?: string;
+  note?: ReactNode;
 }
 
 export function ReportList({
@@ -18,11 +22,15 @@ export function ReportList({
   selectedId,
   onSelect,
   onClose,
+  controls,
+  emptyText = "No reports. Move or zoom the map.",
+  note,
 }: ReportListProps) {
+  const titleId = useId();
   return (
-    <section className="reports" aria-labelledby="reports-title">
+    <section className="reports" aria-labelledby={titleId}>
       <div className="reports-header">
-        <h2 id="reports-title">
+        <h2 id={titleId}>
           {title} <span className="in-view-count">({total})</span>
         </h2>
         {onClose !== undefined && (
@@ -31,8 +39,9 @@ export function ReportList({
           </button>
         )}
       </div>
+      {controls}
       {total === 0 ? (
-        <p className="panel-hint">No reports. Move or zoom the map.</p>
+        <p className="panel-hint">{emptyText}</p>
       ) : (
         <ul className="reports-list">
           {shown.map((report) => (
@@ -59,6 +68,7 @@ export function ReportList({
           Showing the newest {shown.length} of {total}. Zoom in to see the rest.
         </p>
       )}
+      {note}
     </section>
   );
 }

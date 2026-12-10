@@ -172,7 +172,7 @@
   outline-offset: 2px;
 }
 
-/* ---- Lists of reports: those in a clicked cluster ---- */
+/* ---- Lists of reports: those in a clicked cluster, and those in view ---- */
 
 .reports {
   margin-top: 24px;
@@ -268,4 +268,58 @@
 .event-read {
   margin: 12px 0 0;
   font-size: 0.9rem;
+}
+
+/* ---- Time filter for reports ---- */
+
+.window-filter {
+  margin: 0 0 8px;
+  padding: 0;
+  border: none;
+}
+
+.window-filter legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.window-options {
+  display: flex;
+  gap: 4px;
+}
+
+.window-options label {
+  position: relative;
+  flex: 1;
+}
+
+.window-options input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.window-options span {
+  display: block;
+  padding: 4px 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.window-options input:checked + span {
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.window-options input:focus-visible + span {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
 }
