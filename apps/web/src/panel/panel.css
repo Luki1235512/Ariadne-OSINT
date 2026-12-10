@@ -253,3 +253,19 @@
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
+
+/* ---- A report's details ---- */
+
+.event-notice {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-left: 3px solid #f5a524;
+  background: rgb(245 165 36 / 8%);
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.event-read {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+}

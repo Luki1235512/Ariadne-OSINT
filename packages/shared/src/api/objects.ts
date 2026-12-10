@@ -31,6 +31,7 @@ export interface ObjectDetails extends ObjectSummary {
   countryCode: string | null;
   properties: Record<string, unknown>;
   updatedAt: string;
+  time: { startsAt: string; endsAt: string | null } | null;
   location: {
     point: [lon: number, lat: number];
     bbox: [west: number, south: number, east: number, north: number] | null;

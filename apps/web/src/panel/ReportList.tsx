@@ -1,5 +1,5 @@
 import type { EventSummary } from "@ariadne/shared";
-import { formatReportTime } from "./reports";
+import { formatDateTime } from "./format";
 import "./panel.css";
 
 interface ReportListProps {
@@ -48,7 +48,7 @@ export function ReportList({
                 {report.displayName}
               </button>
               <span className="source-meta">
-                {report.publisher ?? "Unknown outlet"} · {formatReportTime(report.startsAt)}
+                {report.publisher ?? "Unknown outlet"} · {formatDateTime(report.startsAt)}
               </span>
             </li>
           ))}

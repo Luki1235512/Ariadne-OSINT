@@ -104,6 +104,7 @@ describe("getObjectDetails", () => {
       countryCode: "PL",
       properties: { kind: "administrative_area", adminLevel: 2, areaKm2: 10, countryData: {} },
     });
+    expect(details?.time).toBeNull();
     expect(details?.location?.bbox).toEqual([21, 52, 21.2, 52.1]);
     const [lon, lat] = details?.location?.point ?? [0, 0];
     expect(lon).toBeGreaterThan(21);
@@ -156,6 +157,34 @@ describe("getObjectDetails", () => {
 
     expect(details?.links.total).toBe(3);
     expect(details?.links.items).toHaveLength(2);
+  });
+
+  it("returns an event's time", async () => {
+    await upsertObject(
+      db,
+      {
+        id: "test:event:report",
+        type: "Event",
+        countryCode: null,
+        displayName: "A report",
+        startsAt: "2026-12-07T14:45:00+01:00",
+        endsAt: null,
+        properties: {
+          kind: "media_report",
+          category: "politics",
+          official: false,
+          url: "https://example.org/news",
+          publisher: "example.org",
+          placeName: "Warsaw",
+          locationPrecision: "city",
+        },
+      },
+      [{ sourceId: registry, recordRef: "report" }],
+    );
+
+    const details = await getObjectDetails(db, "test:event:report");
+
+    expect(details?.time).toEqual({ startsAt: "2026-12-07T13:45:00.000Z", endsAt: null });
   });
 
   it("returns no location for an object without geometry", async () => {

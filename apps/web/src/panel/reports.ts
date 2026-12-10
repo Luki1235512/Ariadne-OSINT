@@ -18,10 +18,3 @@ export function reportsById(
     .sort((a, b) => b.startsAt.localeCompare(a.startsAt) || a.id.localeCompare(b.id));
   return { shown: found.slice(0, limit), total: found.length };
 }
-
-const timeFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
-
-export function formatReportTime(isoTimestamp: string): string {
-  const date = new Date(isoTimestamp);
-  return Number.isNaN(date.getTime()) ? isoTimestamp : timeFormat.format(date);
-}
