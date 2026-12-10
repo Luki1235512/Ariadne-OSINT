@@ -1,14 +1,14 @@
 import type {
   ExpressionSpecification,
-  FilterSpecification,
   GeoJSONSource,
-  LngLatLike,
   MapLayerMouseEvent,
   Map as MapLibreMap,
   PointLike,
 } from "maplibre-gl";
 import type { EventSummary } from "@ariadne/shared";
 import { eventsGeoJson } from "./eventData";
+
+const MAX_EVENTS_PER_RESPONSE = 1000;
 
 const SOURCE = "events";
 const CLUSTERS = "event-clusters";
@@ -25,7 +25,7 @@ const COUNT_FONT = ["Noto Sans Regular"];
 const HIT_MARGIN = 4;
 
 const isCluster: ExpressionSpecification = ["has", "point_count"];
-const NOTHING: FilterSpecification = ["boolean", false];
+const isHighlighted: ExpressionSpecification = ["==", ["get", "highlighted"], true];
 
 export function addEventLayers(map: MapLibreMap): void {
   map.addSource(SOURCE, {
@@ -34,6 +34,7 @@ export function addEventLayers(map: MapLibreMap): void {
     cluster: true,
     clusterRadius: 40,
     clusterMaxZoom: 11,
+    clusterProperties: { highlighted: ["any", ["get", "highlighted"]] },
   });
 
   map.addLayer({
@@ -42,11 +43,11 @@ export function addEventLayers(map: MapLibreMap): void {
     source: SOURCE,
     filter: isCluster,
     paint: {
-      "circle-color": EVENT_COLOR,
+      "circle-color": ["case", isHighlighted, ACCENT_COLOR, EVENT_COLOR],
       "circle-opacity": 0.85,
       "circle-radius": ["step", ["get", "point_count"], 12, 10, 16, 50, 20],
-      "circle-stroke-color": STROKE_COLOR,
-      "circle-stroke-width": 1.5,
+      "circle-stroke-color": ["case", isHighlighted, "#ffffff", STROKE_COLOR],
+      "circle-stroke-width": ["case", isHighlighted, 2, 1.5],
     },
   });
 
@@ -81,7 +82,7 @@ export function addEventLayers(map: MapLibreMap): void {
     id: SELECTED,
     type: "circle",
     source: SOURCE,
-    filter: NOTHING,
+    filter: ["all", ["!", isCluster], isHighlighted],
     paint: {
       "circle-color": ACCENT_COLOR,
       "circle-radius": 8,
@@ -91,20 +92,17 @@ export function addEventLayers(map: MapLibreMap): void {
   });
 }
 
-export function setEvents(map: MapLibreMap, events: readonly EventSummary[]): void {
+export function setEvents(
+  map: MapLibreMap,
+  events: readonly EventSummary[],
+  highlighted: ReadonlySet<string>,
+): void {
   map
     .getSource<GeoJSONSource>(SOURCE)
-    ?.setData(eventsGeoJson(events))
+    ?.setData(eventsGeoJson(events, highlighted))
     .catch((error: unknown) => {
       console.error("Could not show the reports on the map", error);
     });
-}
-
-export function showEventSelection(map: MapLibreMap, id: string | null): void {
-  map.setFilter(
-    SELECTED,
-    id === null ? NOTHING : ["all", ["!", isCluster], ["==", ["get", "id"], id]],
-  );
 }
 
 export type EventHit = { kind: "event"; id: string } | { kind: "cluster"; clusterId: number };
@@ -126,18 +124,17 @@ export function eventAt(map: MapLibreMap, point: { x: number; y: number }): Even
   return typeof id === "string" ? { kind: "event", id } : null;
 }
 
-export async function zoomIntoCluster(
-  map: MapLibreMap,
-  clusterId: number,
-  center: LngLatLike,
-): Promise<void> {
+export async function clusterReportIds(map: MapLibreMap, clusterId: number): Promise<string[]> {
   const source = map.getSource<GeoJSONSource>(SOURCE);
   if (source === undefined) {
-    return;
+    return [];
   }
-  const zoom = await source.getClusterExpansionZoom(clusterId);
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  map.easeTo({ center, zoom, duration: reduceMotion ? 0 : 500 });
+  const leaves: readonly { properties: Record<string, unknown> | null }[] =
+    await source.getClusterLeaves(clusterId, MAX_EVENTS_PER_RESPONSE, 0);
+  return leaves.flatMap((leaf) => {
+    const id = leaf.properties?.id;
+    return typeof id === "string" ? [id] : [];
+  });
 }
 
 export function enableEventHover(

@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { DEFAULT_EVENT_WINDOW, type EventSummary } from "@ariadne/shared";
 import { createQueryClient, useEventsInView, useObjectDetails } from "./data/queries";
 import { toFocusTarget } from "./map/camera";
@@ -8,6 +8,8 @@ import { MapView } from "./map/MapView";
 import { sameBbox, type Bbox } from "./map/viewport";
 import { AreasInView } from "./panel/AreasInView";
 import { ObjectPanel } from "./panel/ObjectPanel";
+import { ReportList } from "./panel/ReportList";
+import { reportsById } from "./panel/reports";
 import { SearchBox } from "./search/SearchBox";
 import { useSelection } from "./selection";
 
@@ -41,6 +43,25 @@ function Layout() {
     setViewport((current) => (sameBbox(current, next) ? current : next));
   }, []);
   const events = useEventsInView(viewport, DEFAULT_EVENT_WINDOW);
+  const loadedEvents = events.data?.events ?? NO_EVENTS;
+
+  const [clusterIds, setClusterIds] = useState<string[] | null>(null);
+  const showCluster = useCallback(
+    (ids: string[] | null) => {
+      setClusterIds(ids);
+      if (ids !== null) {
+        select(null);
+        setPanelOpen(true);
+      }
+    },
+    [select],
+  );
+  const cluster = clusterIds === null ? null : reportsById(clusterIds, loadedEvents);
+
+  const highlightedIds = useMemo(
+    () => new Set([...(clusterIds ?? []), ...(selectedId === null ? [] : [selectedId])]),
+    [clusterIds, selectedId],
+  );
 
   const focusTitleRef = useRef(false);
   const selectFromPanel = (id: string, moveMap: boolean) => {
@@ -69,8 +90,10 @@ function Layout() {
             }}
             focus={focus}
             onAreasInView={updateAreas}
-            events={events.data?.events ?? NO_EVENTS}
+            events={loadedEvents}
             onViewport={updateViewport}
+            onCluster={showCluster}
+            highlightedIds={highlightedIds}
           />
         </main>
         <aside
@@ -80,13 +103,29 @@ function Layout() {
           inert={!panelOpen}
         >
           <div className="panel-content">
-            <ObjectPanel
-              selectedId={selectedId}
-              focusTitleRef={focusTitleRef}
-              onSelect={(id) => {
-                selectFromPanel(id, true);
-              }}
-            />
+            {(selectedId !== null || cluster === null) && (
+              <ObjectPanel
+                selectedId={selectedId}
+                focusTitleRef={focusTitleRef}
+                onSelect={(id) => {
+                  selectFromPanel(id, true);
+                }}
+              />
+            )}
+            {cluster !== null && (
+              <ReportList
+                title="Reports here"
+                shown={cluster.shown}
+                total={cluster.total}
+                selectedId={selectedId}
+                onSelect={(id) => {
+                  selectFromPanel(id, false);
+                }}
+                onClose={() => {
+                  setClusterIds(null);
+                }}
+              />
+            )}
             <AreasInView
               areas={areas}
               selectedId={selectedId}

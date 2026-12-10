@@ -11,11 +11,10 @@ import {
 import { moveTo, type FocusTarget } from "./camera";
 import {
   addEventLayers,
+  clusterReportIds,
   enableEventHover,
   eventAt,
   setEvents,
-  showEventSelection,
-  zoomIntoCluster,
 } from "./eventLayers";
 import type { AreaInView } from "./inView";
 import { viewportBbox, type Bbox } from "./viewport";
@@ -32,6 +31,8 @@ interface MapViewProps {
   onAreasInView: (areas: AreaInView[]) => void;
   events: readonly EventSummary[];
   onViewport: (bbox: Bbox) => void;
+  onCluster: (ids: string[] | null) => void;
+  highlightedIds: ReadonlySet<string>;
 }
 
 export function MapView({
@@ -41,6 +42,8 @@ export function MapView({
   onAreasInView,
   events,
   onViewport,
+  onCluster,
+  highlightedIds,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibreMap | null>(null);
@@ -59,6 +62,11 @@ export function MapView({
   useEffect(() => {
     onViewportRef.current = onViewport;
   }, [onViewport]);
+
+  const onClusterRef = useRef(onCluster);
+  useEffect(() => {
+    onClusterRef.current = onCluster;
+  }, [onCluster]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -97,11 +105,17 @@ export function MapView({
       const onClick = (event: MapMouseEvent) => {
         const hit = eventAt(instance, event.point);
         if (hit?.kind === "cluster") {
-          void zoomIntoCluster(instance, hit.clusterId, event.lngLat).catch((error: unknown) => {
-            console.error("Could not zoom into the cluster", error);
-          });
+          clusterReportIds(instance, hit.clusterId).then(
+            (ids) => {
+              onClusterRef.current(ids);
+            },
+            (error: unknown) => {
+              console.error("Could not list the reports in the cluster", error);
+            },
+          );
           return;
         }
+        onClusterRef.current(null);
         onSelectRef.current(hit?.kind === "event" ? hit.id : adminAreaAt(instance, event.point));
       };
 
@@ -155,15 +169,14 @@ export function MapView({
       return;
     }
     showSelection(map, shownRef.current, selectedId);
-    showEventSelection(map, selectedId);
     shownRef.current = selectedId;
   }, [map, selectedId]);
 
   useEffect(() => {
     if (map !== null) {
-      setEvents(map, events);
+      setEvents(map, events, highlightedIds);
     }
-  }, [map, events]);
+  }, [map, events, highlightedIds]);
 
   const movedToRef = useRef<string | null>(null);
   useEffect(() => {
