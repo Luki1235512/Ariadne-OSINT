@@ -14,9 +14,12 @@ import { registerSecurityHeaders } from "./security/security-headers.js";
 export interface ServerOptions {
   config: Pick<Config, "LOG_LEVEL"> & Partial<Pick<Config, "TRUST_PROXY_HOPS" | "WEB_DIST_DIR">>;
   db: Db;
+  logStream?: { write(line: string): void };
 }
 
-export function buildServer({ config, db }: ServerOptions): FastifyInstance {
+const HEALTH_CHECK_LOG_LEVEL = "warn";
+
+export function buildServer({ config, db, logStream }: ServerOptions): FastifyInstance {
   const hops = config.TRUST_PROXY_HOPS ?? 0;
   const app = Fastify({
     trustProxy: (_address, hop) => hop < hops,
@@ -34,14 +37,17 @@ export function buildServer({ config, db }: ServerOptions): FastifyInstance {
       serializers: {
         req: requestLogFields,
       },
+      ...(logStream === undefined ? {} : { stream: logStream }),
     },
   });
 
   registerSecurityHeaders(app);
 
-  app.get("/api/health", (_request, reply) => reply.send({ status: "ok" }));
+  app.get("/api/health", { logLevel: HEALTH_CHECK_LOG_LEVEL }, (_request, reply) =>
+    reply.send({ status: "ok" }),
+  );
 
-  app.get("/api/ready", async (request, reply) => {
+  app.get("/api/ready", { logLevel: HEALTH_CHECK_LOG_LEVEL }, async (request, reply) => {
     try {
       await ping(db);
       return await reply.send({ status: "ok" });
