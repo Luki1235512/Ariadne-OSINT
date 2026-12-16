@@ -89,23 +89,24 @@ Voivodeships, counties and municipalities with their boundaries, from the Państ
 
 ## Commands
 
-| Command                                          | What it does                                                                                                                                |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                                       | Runs the API and web app with reload on save                                                                                                |
-| `pnpm typecheck`                                 | Type-checks and compiles all packages                                                                                                       |
-| `pnpm lint`                                      | Runs ESLint                                                                                                                                 |
-| `pnpm format`                                    | Formats all files with Prettier                                                                                                             |
-| `pnpm format:check`                              | Checks formatting without changing files                                                                                                    |
-| `pnpm test`                                      | Builds, then runs the unit tests once                                                                                                       |
-| `pnpm test:watch`                                | Reruns tests on every save                                                                                                                  |
-| `pnpm test:integration`                          | Runs the database tests; needs `docker compose up -d db`                                                                                    |
-| `pnpm test:e2e`                                  | Builds, then runs the browser tests; needs `docker compose up -d db` and `pnpm --filter @ariadne/e2e exec playwright install chromium` once |
-| `pnpm smoke`                                     | Checks the live site (or `SMOKE_URL`) in a real browser; run after every deploy                                                             |
-| `pnpm db:migrate`                                | Applies new database migrations to the database in DATABASE_URL                                                                             |
-| `pnpm build`                                     | Production build of all packages                                                                                                            |
-| `pnpm clean`                                     | Removes all build output; use when builds behave oddly                                                                                      |
-| `pnpm ingest:prg:convert <folder>`               | Converts PRG shapefiles to GeoJSON lines                                                                                                    |
-| `pnpm ingest:prg <folder> --retrieved-on <date>` | Imports converted PRG files into the database                                                                                               |
+| Command                                          | What it does                                                                                                                                                                   |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm dev`                                       | Runs the API and web app with reload on save                                                                                                                                   |
+| `pnpm typecheck`                                 | Type-checks and compiles all packages                                                                                                                                          |
+| `pnpm lint`                                      | Runs ESLint                                                                                                                                                                    |
+| `pnpm format`                                    | Formats all files with Prettier                                                                                                                                                |
+| `pnpm format:check`                              | Checks formatting without changing files                                                                                                                                       |
+| `pnpm test`                                      | Builds, then runs the unit tests once                                                                                                                                          |
+| `pnpm test:watch`                                | Reruns tests on every save                                                                                                                                                     |
+| `pnpm test:integration`                          | Runs the database tests; needs `docker compose up -d db`                                                                                                                       |
+| `pnpm test:e2e`                                  | Builds, then runs the browser tests; needs `docker compose up -d db` and `pnpm --filter @ariadne/e2e exec playwright install chromium` once                                    |
+| `pnpm smoke`                                     | Checks the live site (or `SMOKE_URL`) in a real browser; run after every deploy                                                                                                |
+| `pnpm db:migrate`                                | Applies new database migrations to the database in DATABASE_URL                                                                                                                |
+| `pnpm build`                                     | Production build of all packages                                                                                                                                               |
+| `pnpm clean`                                     | Removes all build output; use when builds behave oddly                                                                                                                         |
+| `pnpm ingest:prg:convert <folder>`               | Converts PRG shapefiles to GeoJSON lines                                                                                                                                       |
+| `pnpm ingest:prg <folder> --retrieved-on <date>` | Imports converted PRG files into the database                                                                                                                                  |
+| `pnpm seed:dev`                                  | Adds about 200 synthetic media reports (IDs `synthetic:...`) to the local database for trying the map; `--remove` deletes them. Refuses any DATABASE_URL that is not localhost |
 
 ## Deployment
 

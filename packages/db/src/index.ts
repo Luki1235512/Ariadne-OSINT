@@ -26,10 +26,13 @@ export type { Database, Db } from "./schema/tables.js";
 export {
   deleteEventsEndedBefore,
   removeObject,
+  removeSyntheticData,
+  SYNTHETIC_NAMESPACE,
   upsertBoundary,
   upsertLink,
   upsertObject,
   upsertPoint,
   upsertSource,
+  type SyntheticRemoval,
   type WriteResult,
 } from "./write/index.js";
